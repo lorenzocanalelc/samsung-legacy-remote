@@ -1,36 +1,44 @@
-# TV Remote per Samsung legacy
+# TV Remote for legacy Samsung TVs
 
-Telecomando da barra dei menu del Mac per le TV Samsung 2010-2013, quelle con il protocollo di controllo "legacy" sulla porta TCP 55000 (serie C, D, E e F, Smart Hub "Orsay"). Utile quando il telecomando fisico non c'è più.
+*[Italiano](README.it.md)*
 
-## Funzioni
+A macOS menu bar remote for 2010-2013 Samsung TVs, the ones controlled with the "legacy" protocol on TCP port 55000 (C, D, E and F series, "Orsay" Smart Hub). Handy when the physical remote is gone.
 
-- Croce direzionale e OK, Indietro, Exit, Info, Smart Hub, Tools, Source, accensione (spegnimento)
-- Tasti colorati A/B/C/D, volume, muto, canali, tastierino numerico
-- Invio di testo nei campi della TV (login, ricerche)
-- Tastiera del Mac a pannello aperto: frecce, Invio = OK, Esc/Backspace = Indietro, H = Smart Hub, T = Tools, I = Info, X = Exit, M = Muto, +/- = volume, PagSu/PagGiù = canale, 0-9
+## Features
 
-## Compilare
+- D-pad and OK, Back, Exit, Info, Smart Hub, Tools, Source, power (off)
+- Color keys A/B/C/D, volume, mute, channels, number pad
+- Send text to the TV's text fields (logins, searches)
+- TV discovery: SSDP plus a scan of port 55000 on the local /24 networks, and on any extra network you type (for TVs behind a VLAN or a repeater, where multicast does not pass)
+- Mac keyboard while the panel is open: arrows, Return = OK, Esc/Backspace = Back, H = Smart Hub, T = Tools, I = Info, X = Exit, M = Mute, +/- = volume, PgUp/PgDn = channel, 0-9
+- English or Italian interface, following the system language
 
-Bastano i Command Line Tools di Xcode (`xcode-select --install`), macOS 14 o successivo:
+## Build
+
+The Xcode Command Line Tools are enough (`xcode-select --install`), macOS 14 or later:
 
 ```sh
 ./build.sh
 ```
 
-L'app viene installata in `~/Applications/TV Remote.app`. È firmata ad-hoc: la prima volta macOS chiede il permesso di accedere alla rete locale.
+The app is installed in `~/Applications/TV Remote.app`. It is signed ad-hoc: on first use macOS asks for local network access.
 
-## Primo collegamento
+## First connection
 
-Apri il pannello, icona ingranaggio, e imposta l'IP della TV. Al primo tasto la TV mostra un popup per autorizzare il telecomando: va confermato col telecomando fisico.
+Open the panel, click the gear icon, then **Find TVs** (or type the IP). On the first key the TV shows a popup to authorize the remote: confirm it with the physical remote.
 
-Senza telecomando fisico si può usare un'identità già autorizzata. Per esempio, se la TV è in Home Assistant con l'integrazione `samsungtv` (metodo legacy), si usano nome `HomeAssistant` e ID `ha.component.samsung`.
+No physical remote? Use an identity the TV already trusts. For example, if the TV is in Home Assistant with the `samsungtv` integration (legacy method), set name `HomeAssistant` and ID `ha.component.samsung`.
 
-## Protocollo
+## Protocol
 
-Ogni pacchetto è `tipo (1 byte) + lunghezza LE + "iphone.iapp.samsung" + lunghezza LE + payload`.
+Every packet is `type (1 byte) + LE length + "iphone.iapp.samsung" + LE length + payload`.
 
-- Autorizzazione (tipo 0): `0x64 0x00` + nome, ID e nome in base64, ciascuno preceduto dalla lunghezza. Risposta `0x64 0x00 0x01 0x00` = accettato, `0x64 0x00 0x00 0x00` = negato, `0x0a 0x00 …` = in attesa del popup.
-- Tasto (tipo 0): `0x00 0x00 0x00` + codice `KEY_…` in base64.
-- Testo (tipo 1): `0x01 0x00` + testo in base64.
+- Authorization (type 0): `0x64 0x00` + name, ID and name in base64, each preceded by its length. Reply `0x64 0x00 0x01 0x00` = accepted, `0x64 0x00 0x00 0x00` = denied, `0x0a 0x00 …` = waiting for the popup.
+- Key (type 0): `0x00 0x00 0x00` + `KEY_…` code in base64.
+- Text (type 1): `0x01 0x00` + text in base64.
 
-La connessione resta aperta e si riapre da sola se la TV la chiude.
+The connection stays open and reconnects on its own if the TV closes it.
+
+## License
+
+[MIT](LICENSE)

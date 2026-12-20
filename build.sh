@@ -1,10 +1,10 @@
 #!/bin/sh
-# Compila TV Remote.app (barra dei menu) e la installa in ~/Applications.
+# Builds TV Remote.app (menu bar app) and installs it in ~/Applications.
 set -eu
 cd "$(dirname "$0")"
 APP="$HOME/Applications/TV Remote.app"
-# Si compila fuori da Documents (iCloud): gli attributi estesi che aggiunge
-# bloccano codesign.
+# Build outside the source folder: iCloud Drive (e.g. ~/Documents) adds
+# extended attributes that make codesign fail.
 B=$(mktemp -d)
 trap 'rm -rf "$B"' EXIT
 mkdir -p "$B/TV Remote.app/Contents/MacOS"
@@ -21,10 +21,11 @@ cat > "$B/TV Remote.app/Contents/Info.plist" <<PLIST
 <key>CFBundleShortVersionString</key><string>1.0</string>
 <key>LSUIElement</key><true/>
 <key>LSMinimumSystemVersion</key><string>14.0</string>
-<key>NSLocalNetworkUsageDescription</key><string>Invia i tasti del telecomando alla TV Samsung sulla rete locale.</string>
+<key>NSAppTransportSecurity</key><dict><key>NSAllowsLocalNetworking</key><true/></dict>
+<key>NSLocalNetworkUsageDescription</key><string>Finds Samsung TVs on the local network and sends them remote control keys.</string>
 </dict></plist>
 PLIST
 codesign -s - --force "$B/TV Remote.app"
 mkdir -p "$HOME/Applications"
 rm -rf "$APP" && cp -R "$B/TV Remote.app" "$APP"
-echo "installata: $APP"
+echo "installed: $APP"
